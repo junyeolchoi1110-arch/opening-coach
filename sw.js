@@ -1,5 +1,5 @@
 // Offline cache for the opening coach. Bump VERSION on every deploy.
-const VERSION = 'oc-202612061212';
+const VERSION = 'oc-202612061306';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
