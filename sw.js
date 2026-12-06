@@ -1,6 +1,6 @@
 // Offline cache for the opening coach. VERSION changes on every deploy.
 // Pages: network first (so updates show up at once when online), cached copy when offline.
-const VERSION = 'oc-202612061457';
+const VERSION = 'oc-202612061747';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, { cache:'reload' })))).then(() => self.skipWaiting()));
@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   if (url.origin === location.origin) {
     if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('index.html')) {
       e.respondWith(timeout(fetch(req, { cache:'no-cache' }), 4000)
-        .then(res => { if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); } return res; })
+        .then(res => { if (!res.ok) throw new Error('bad response'); const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return res; })
         .catch(() => caches.match('./index.html')));
     } else {
       e.respondWith(caches.match(req, { ignoreSearch:true }).then(hit => hit || fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return res; })));
