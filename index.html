@@ -677,6 +677,13 @@ textarea { width:100%; margin:6px 0; font-size:12px; }
 .offready:empty { display:none; }
 .offready { font-size:13px; font-weight:700; margin:0 0 10px; } .offready.ok { color:var(--c-green); } .offready.no { color:var(--yellow); }
 @media (pointer:coarse) { .mvc { padding:9px 8px; } .mnav button { padding:12px 0; } }
+/* phone practice: message and buttons directly under the board, settings and moves below */
+@media (max-width:760px), (max-height:500px) and (pointer:coarse) {
+  .panel:has(.mtable) > .big-msg, .panel:has(.mtable) > .sub-msg, .panel:has(.mtable) > .kicker, .panel:has(.mtable) > .rows, .panel:has(.mtable) > .btns, .panel:has(.mtable) > #eg-live { order:-1; }
+  .panel:has(.mtable) > .btns { margin-bottom:12px; }
+  .panel:has(.mtable) > .big-msg { margin:2px 0 6px; } .panel:has(.mtable) > .sub-msg { margin:0 0 8px; font-size:14px; }
+  .panel .evalnote { display:none; }
+}
 </style>
 </head>
 <body>
@@ -796,7 +803,7 @@ textarea { width:100%; margin:6px 0; font-size:12px; }
 </script>
 
 <!-- Board: chessground (GPL-3.0, lichess.org). Rules: chess.js (BSD-2). Pieces: cburnett (CC BY-SA 3.0). Answers checked with Stockfish 19 (GPL-3.0). -->
-<script>window.OC_VERSION='202612061747';
+<script>window.OC_VERSION='202612061814';
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   const had = !!navigator.serviceWorker.controller; let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { const busy = document.querySelector('#view-train.on'); if (had && !reloaded && !busy) { reloaded = true; location.reload(); } else if (document.getElementById('view-home').classList.contains('on')) window.dispatchEvent(new Event('online')); });
