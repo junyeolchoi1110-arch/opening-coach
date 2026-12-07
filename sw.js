@@ -1,6 +1,6 @@
 // Offline cache for the opening coach. VERSION changes on every deploy.
 // Pages: network first (so updates show up at once when online), cached copy when offline.
-const VERSION = 'oc-202612061814';
+const VERSION = 'oc-202612070002';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, { cache:'reload' })))).then(() => self.skipWaiting()));
@@ -14,9 +14,13 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin === location.origin) {
     if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('index.html')) {
-      e.respondWith(timeout(fetch(req, { cache:'no-cache' }), 4000)
-        .then(res => { if (!res.ok) throw new Error('bad response'); const copy = res.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); return res; })
-        .catch(() => caches.match('./index.html')));
+      // only a complete copy of this app may be shown or cached (not a wifi login page, not a half download)
+      const fresh = fetch(req, { cache:'no-cache' }).then(async res => {
+        const body = await res.clone().text();
+        if (!res.ok || !body.includes('OC_VERSION') || !body.includes('</html>')) throw new Error('not the app');
+        (await caches.open(VERSION)).put('./index.html', res.clone()); return res;
+      });
+      e.respondWith(timeout(fresh, 4000).catch(() => caches.match('./index.html').then(hit => hit || fresh)));
     } else {
       e.respondWith(caches.match(req, { ignoreSearch:true }).then(hit => hit || fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return res; })));
     }
