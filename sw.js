@@ -1,12 +1,12 @@
 // Offline cache for the opening coach. VERSION changes on every deploy.
 // Pages: network first (so updates show up at once when online), cached copy when offline.
-const VERSION = 'oc-202612070107';
+const VERSION = 'oc-202612070429';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, { cache:'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && !k.endsWith('-font')).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('oc-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 const timeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
 self.addEventListener('fetch', e => {
@@ -24,10 +24,5 @@ self.addEventListener('fetch', e => {
     } else {
       e.respondWith(caches.match(req, { ignoreSearch:true }).then(hit => hit || fetch(req).then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return res; })));
     }
-  } else if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
-    e.respondWith(caches.open('oc-font').then(c => c.match(req).then(hit => {
-      const net = fetch(req).then(res => { c.put(req, res.clone()); return res; }).catch(() => hit);
-      return hit || net;
-    })));
   }
 });
