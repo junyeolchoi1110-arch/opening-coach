@@ -1,6 +1,6 @@
 // Offline cache for the opening coach. VERSION changes on every deploy.
 // Pages: network first (so updates show up at once when online), cached copy when offline.
-const VERSION = 'oc-202612110140';
+const VERSION = 'oc-202612110313';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, { cache:'reload' })))).then(() => self.skipWaiting()));
